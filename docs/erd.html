@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>MIN star schema</title>
+<style>
+body{font-family:-apple-system,Segoe UI,Arial,sans-serif;background:#f8fafc;margin:0;padding:24px;color:#1b2a41}
+h1{font-size:18px;margin:0 0 4px}p.s{color:#64748b;font-size:12px;margin:0 0 16px}
+.wrap{position:relative;width:1100px;height:720px;margin:auto}
+svg{position:absolute;inset:0;width:100%;height:100%}
+.t{position:absolute;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);font-size:11px;width:230px}
+.t h3{margin:0;padding:6px 10px;font-size:12px;color:#fff;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center}
+.t .b{font-size:9px;background:rgba(255,255,255,.25);padding:1px 6px;border-radius:8px}
+.t ul{list-style:none;margin:0;padding:6px 10px}.t li{padding:1px 0;display:flex;justify-content:space-between}
+.t li span{color:#94a3b8}.pk{font-weight:700}.fk{color:#E4572E}
+.dim h3{background:#1b2a41}.fact h3{background:#E4572E}.rows{padding:0 10px 6px;color:#64748b;font-size:10px}
+</style></head><body>
+<h1>MIN star schema: CUSTOMER_DEMOS.MIN</h1><p class="s">One fact table (1.5M rows) and five dimensions. Lines show the join column; 1 at the dimension, N at the fact.</p>
+<div class="wrap">
+<svg id="lines"></svg>
+<div class="t fact" id="fact" style="left:435px;top:250px"><h3>FACT_CAMPAIGN_PERFORMANCE <span class="b">FACT</span></h3><ul>
+<li class="pk">PERFORMANCE_ID <span>PK</span></li><li class="fk">DATE_ID <span>FK</span></li><li class="fk">CLIENT_ID <span>FK</span></li><li class="fk">CAMPAIGN_ID <span>FK</span></li><li class="fk">CHANNEL_ID <span>FK</span></li><li class="fk">TEAM_MEMBER_ID <span>FK</span></li>
+<li>IMPRESSIONS <span>NUMBER</span></li><li>CLICKS <span>NUMBER</span></li><li>SPEND <span>NUMBER</span></li><li>LEADS <span>NUMBER</span></li><li>CONVERSIONS <span>NUMBER</span></li><li>REVENUE <span>NUMBER</span></li><li>VIDEO_VIEWS <span>NUMBER</span></li></ul><div class="rows">1,500,000 rows</div></div>
+<div class="t dim" id="client" style="left:20px;top:20px"><h3>DIM_CLIENT <span class="b">DIM</span></h3><ul><li class="pk">CLIENT_ID <span>PK</span></li><li>CLIENT_NAME</li><li>INDUSTRY</li><li>TIER</li><li>REGION</li><li>ANNUAL_CONTRACT_VALUE</li><li class="fk">ACCOUNT_LEAD_ID <span>FK</span></li></ul><div class="rows">150 rows</div></div>
+<div class="t dim" id="campaign" style="left:435px;top:10px"><h3>DIM_CAMPAIGN <span class="b">DIM</span></h3><ul><li class="pk">CAMPAIGN_ID <span>PK</span></li><li class="fk">CLIENT_ID <span>FK</span></li><li>CAMPAIGN_NAME</li><li>SERVICE_LINE</li><li>OBJECTIVE</li><li>STATUS</li><li>BUDGET</li></ul><div class="rows">900 rows</div></div>
+<div class="t dim" id="channel" style="left:850px;top:20px"><h3>DIM_CHANNEL <span class="b">DIM</span></h3><ul><li class="pk">CHANNEL_ID <span>PK</span></li><li>CHANNEL_NAME</li><li>CHANNEL_GROUP</li><li>BASE_CPM</li><li>BASE_CTR</li></ul><div class="rows">15 rows</div></div>
+<div class="t dim" id="date" style="left:850px;top:500px"><h3>DIM_DATE <span class="b">DIM</span></h3><ul><li class="pk">DATE_ID <span>PK</span></li><li>CALENDAR_DATE</li><li>YEAR</li><li>QUARTER</li><li>MONTH_START</li></ul><div class="rows">761 rows</div></div>
+<div class="t dim" id="team" style="left:20px;top:500px"><h3>DIM_TEAM_MEMBER <span class="b">DIM</span></h3><ul><li class="pk">TEAM_MEMBER_ID <span>PK</span></li><li>FULL_NAME</li><li>ROLE</li><li>DEPARTMENT</li><li>OFFICE</li></ul><div class="rows">120 rows</div></div>
+</div>
+<script>
+const w=document.querySelector('.wrap').getBoundingClientRect();
+function box(id){const r=document.getElementById(id).getBoundingClientRect();return{l:r.left-w.left,r:r.right-w.left,t:r.top-w.top,b:r.bottom-w.top,cx:(r.left+r.right)/2-w.left,cy:(r.top+r.bottom)/2-w.top}}
+const f=box('fact'),svg=document.getElementById('lines');
+const links=[['client','CLIENT_ID'],['campaign','CAMPAIGN_ID'],['channel','CHANNEL_ID'],['date','DATE_ID'],['team','TEAM_MEMBER_ID']];
+svg.innerHTML='<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#E4572E"/></marker></defs>';
+links.forEach(([id,l])=>{const d=box(id);
+ let x1,y1,x2,y2;
+ if(id==='campaign'){x1=d.cx;y1=d.b;x2=f.cx;y2=f.t}
+ else if(d.cx<f.cx){x1=d.r;y1=d.cy;x2=f.l;y2=f.t+(id==='client'?60:200)}
+ else{x1=d.l;y1=d.cy;x2=f.r;y2=f.t+(id==='channel'?60:200)}
+ const mx=(x1+x2)/2;
+ svg.innerHTML+=`<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="#E4572E" stroke-width="1.5" marker-end="url(#a)"/>
+ <text x="${(x1+x2)/2}" y="${(y1+y2)/2-4}" font-size="10" fill="#475569" text-anchor="middle">${l}</text>
+ <text x="${x1+(x2>x1?6:-6)}" y="${y1-6}" font-size="10" fill="#1b2a41" text-anchor="${x2>x1?'start':'end'}">1</text>
+ <text x="${x2+(x2>x1?-8:8)}" y="${y2-6}" font-size="10" fill="#E4572E" text-anchor="${x2>x1?'end':'start'}">N</text>`});
+</script></body></html>
