@@ -73,6 +73,7 @@ Gold-layer, consumption-ready data (no ingestion or transformation is demonstrat
 | `MeasurementPlaybookSearch` | Cortex Search | KPI definitions, channel ROAS/CPA targets and floors, attribution, pacing, escalation |
 | `BrandGovernanceSearch` | Cortex Search | Onboarding, tier SLAs, brand safety, approvals, privacy |
 | `data_to_chart` | Chart | Visualize analyst results |
+| `code_execution` | Python sandbox (preview) | Statistics and modeling on Analyst results: forecasts, t-tests, correlation |
 | `SendEmail` | Procedure | Sends an HTML email to a verified recipient (`t.jones@snowflake.com`) when the user asks |
 
 ## Architecture
@@ -133,6 +134,18 @@ Gold-layer, consumption-ready data (no ingestion or transformation is demonstrat
   - *`min_client_onboarding_brand_governance.pdf`, Sections 2 and 3*
 - What is required before a regulated healthcare creative can go live?
   - *`min_client_onboarding_brand_governance.pdf`, Section 4.3 Regulated claims and Section 5*
+
+### Advanced analytics (code execution)
+- Fit a trend line to monthly revenue and forecast the next 3 months.
+  - *`FACT_CAMPAIGN_PERFORMANCE` (REVENUE) + `DIM_DATE` (MONTH_START), then Python sandbox*
+- Is the difference in daily ROAS between Paid Search and Paid Social statistically significant? Run a t-test.
+  - *`FACT_CAMPAIGN_PERFORMANCE` (SPEND, REVENUE) + `DIM_CHANNEL` (CHANNEL_NAME) + `DIM_DATE`, then Python sandbox*
+- Is there a correlation between client contract value and ROAS? Give me the correlation coefficient.
+  - *`DIM_CLIENT` (ANNUAL_CONTRACT_VALUE) + `FACT_CAMPAIGN_PERFORMANCE` (SPEND, REVENUE), then Python sandbox*
+
+### Named filters
+- What is the ROAS by channel for our strategic clients? (uses the `strategic_clients` filter)
+- Which active campaigns have the lowest ROAS? (uses the `active_campaigns` filter)
 
 ### Email
 - Email me a summary of our top 5 clients by revenue and how each channel is performing.
