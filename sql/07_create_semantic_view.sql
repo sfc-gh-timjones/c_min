@@ -35,6 +35,15 @@ CREATE OR REPLACE SEMANTIC VIEW CUSTOMER_DEMOS.MIN.MIN_SEMANTIC_VIEW
     campaigns.BUDGET AS BUDGET
   )
   DIMENSIONS (
+    perf.DATE_ID AS DATE_ID COMMENT = 'Foreign key to DIM_DATE',
+    perf.CLIENT_ID AS CLIENT_ID COMMENT = 'Foreign key to DIM_CLIENT',
+    perf.CAMPAIGN_ID AS CAMPAIGN_ID COMMENT = 'Foreign key to DIM_CAMPAIGN',
+    perf.CHANNEL_ID AS CHANNEL_ID COMMENT = 'Foreign key to DIM_CHANNEL',
+    perf.TEAM_MEMBER_ID AS TEAM_MEMBER_ID COMMENT = 'Foreign key to DIM_TEAM_MEMBER',
+    clients.strategic_clients LABELS = (FILTER) AS clients.TIER = 'Strategic'
+      COMMENT = 'Named filter: Strategic tier clients only',
+    campaigns.active_campaigns LABELS = (FILTER) AS campaigns.STATUS = 'Active'
+      COMMENT = 'Named filter: campaigns that are currently active',
     clients.CLIENT_NAME AS CLIENT_NAME,
     clients.INDUSTRY AS INDUSTRY,
     clients.TIER AS TIER COMMENT = 'Strategic | Growth | Core',
